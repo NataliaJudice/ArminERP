@@ -1,0 +1,35 @@
+@model List<NotaFiscal>
+@{
+    ViewData["Title"] = "Notas fiscais";
+}
+<div class="erp-titulo">
+    <h1>Notas fiscais</h1>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Registrar nota</a>
+</div>
+<div class="card erp-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Número</th><th>Série</th><th>Modelo</th><th>Emissão</th><th>Movimento</th><th>Cliente/Fornecedor</th><th class="text-end">Valor</th><th>Situação</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var n in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@n.Id">@n.Numero</a></td>
+                    <td>@n.Serie</td>
+                    <td>@(n.Modelo == "65" ? "NFC-e" : "NF-e")</td>
+                    <td>@n.DataEmissao.ToDataHora()</td>
+                    <td><a asp-controller="Movimentos" asp-action="Details" asp-route-id="@n.MovimentoId">#@n.MovimentoId</a></td>
+                    <td>@n.Movimento?.Pessoa?.Nome</td>
+                    <td class="text-end">@n.ValorTotal.ToMoeda()</td>
+                    <td><span class="badge @(n.Situacao == SituacaoNota.Emitida ? "badge-ok" : "badge-cancelado")">@(n.Situacao == SituacaoNota.Emitida ? "Emitida" : "Cancelada")</span></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@n.Id"><i class="bi bi-pencil"></i></a></td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="9" class="text-center text-muted py-4">Nenhuma nota registrada.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

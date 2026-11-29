@@ -1,0 +1,33 @@
+@model TipoMovimentacao
+@{
+    var novo = Model.Id == 0;
+    ViewData["Title"] = novo ? "Novo tipo de movimentação" : "Editar tipo de movimentação";
+}
+<div class="erp-titulo"><h1>@ViewData["Title"]</h1></div>
+<form asp-action="@(novo ? "Create" : "Edit")" asp-route-id="@(novo ? null : Model.Id)" method="post" class="card erp-card" style="max-width:640px">
+    <div class="card-body row g-3">
+        <div class="col-md-8">
+            <label asp-for="Descricao" class="form-label"></label>
+            <input asp-for="Descricao" class="form-control" />
+            <span asp-validation-for="Descricao" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Natureza" class="form-label"></label>
+            <select asp-for="Natureza" class="form-select">
+                <option value="S">Saída</option>
+                <option value="E">Entrada</option>
+            </select>
+            <span asp-validation-for="Natureza" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check"><input asp-for="GeraFinanceiro" class="form-check-input" /><label asp-for="GeraFinanceiro" class="form-check-label"></label>
+                <div class="form-text">Ao finalizar, gera contas a pagar (entrada) ou recebíveis (saída).</div></div>
+            <div class="form-check mt-2"><input asp-for="Ativo" class="form-check-input" /><label asp-for="Ativo" class="form-check-label"></label></div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Voltar</a>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

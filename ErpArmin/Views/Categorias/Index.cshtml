@@ -1,0 +1,47 @@
+@model List<Categoria>
+@{
+    ViewData["Title"] = "Categorias";
+    var contagem = (Dictionary<int, int>)ViewBag.Contagem;
+}
+<div class="erp-titulo"><h1>Categorias</h1></div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <form asp-action="Create" method="post" class="card erp-card">
+            <div class="card-header">Nova categoria</div>
+            <div class="card-body">
+                <input name="nome" class="form-control mb-2" maxlength="80" placeholder="Nome" required />
+                <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Adicionar</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-8">
+        <div class="card erp-card">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Nome</th><th class="text-end">Produtos</th><th>Situação</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td>
+                                <form asp-action="Edit" asp-route-id="@c.Id" method="post" class="d-flex gap-1">
+                                    <input name="nome" value="@c.Nome" class="form-control form-control-sm" maxlength="80" required />
+                                    <button class="btn btn-sm btn-outline-secondary" title="Salvar nome"><i class="bi bi-check-lg"></i></button>
+                                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Produtos" asp-action="Index" asp-route-categoriaId="@c.Id" title="Ver produtos"><i class="bi bi-box"></i></a>
+                                </form>
+                            </td>
+                            <td class="text-end">@(contagem.TryGetValue(c.Id, out var n) ? n : 0)</td>
+                            <td><span class="badge @(c.Ativo ? "badge-ok" : "badge-cancelado")">@(c.Ativo ? "Ativa" : "Inativa")</span></td>
+                            <td class="text-end">
+                                <form asp-action="AlternarAtivo" asp-route-id="@c.Id" method="post" class="d-inline"><button class="btn btn-sm btn-outline-secondary">@(c.Ativo ? "Inativar" : "Ativar")</button></form>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" data-confirmar="Excluir a categoria?"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-trash"></i></button></form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

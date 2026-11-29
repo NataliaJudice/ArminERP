@@ -1,0 +1,34 @@
+@{
+    var blocos = new (string Chave, string Classe, string Icone)[]
+    {
+        ("Sucesso", "alert-success", "bi-check-circle"),
+        ("Info", "alert-info", "bi-diagram-3"),
+        ("Alertas", "alert-warning", "bi-exclamation-triangle"),
+        ("Erro", "alert-danger", "bi-x-octagon")
+    };
+}
+@foreach (var b in blocos)
+{
+    if (TempData[b.Chave] is string texto && !string.IsNullOrWhiteSpace(texto))
+    {
+        var linhas = texto.Split('\n');
+        <div class="alert @b.Classe alert-dismissible fade show" role="alert">
+            <i class="bi @b.Icone me-1"></i>
+            @if (b.Chave == "Info")
+            {
+                <strong>O que os observers fizeram:</strong>
+            }
+            @if (linhas.Length == 1)
+            {
+                <span>@linhas[0]</span>
+            }
+            else
+            {
+                <ul class="mb-0 mt-1">
+                    @foreach (var l in linhas) { <li>@l</li> }
+                </ul>
+            }
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+}

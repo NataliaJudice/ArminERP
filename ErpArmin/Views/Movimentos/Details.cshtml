@@ -1,0 +1,227 @@
+@model MovimentoDetalhesViewModel
+@{
+    var m = Model.Movimento;
+    var entrada = m.TipoMovimentacao!.EhEntrada;
+    ViewData["Title"] = $"{(entrada ? "Entrada" : "Saída")} #{m.Id}";
+}
+<div class="erp-titulo">
+    <h1>@(entrada ? "Entrada" : "Saída") #@m.Id <partial name="_StatusMovimento" model="m.Status" /></h1>
+    <div class="d-flex gap-2">
+        @if (m.EstaAberto)
+        {
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@m.Id"><i class="bi bi-pencil"></i> Editar</a>
+            <form asp-action="Delete" asp-route-id="@m.Id" asp-route-natureza="@m.TipoMovimentacao.Natureza" method="post" data-confirmar="Excluir este movimento?">
+                <button class="btn btn-outline-secondary"><i class="bi bi-trash"></i> Excluir</button>
+            </form>
+        }
+        @if (m.Status == StatusMovimento.Finalizado && m.NotaFiscal is null)
+        {
+            <a class="btn btn-outline-primary" asp-controller="NotasFiscais" asp-action="Create" asp-route-movimentoId="@m.Id"><i class="bi bi-receipt"></i> Registrar nota fiscal</a>
+        }
+        @if (m.Status == StatusMovimento.Finalizado)
+        {
+            <form asp-action="Cancelar" asp-route-id="@m.Id" method="post" data-confirmar="Cancelar este movimento? Estoque e financeiro serão desfeitos.">
+                <button class="btn btn-outline-secondary"><i class="bi bi-x-circle"></i> Cancelar</button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-natureza="@m.TipoMovimentacao.Natureza">Voltar</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- ESQUERDA: produto + pagamento (como no wireframe) -->
+    <div class="col-lg-5">
+        <div class="card erp-card mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6"><div class="erp-rotulo">@m.TipoMovimentacao.Descricao</div><div class="erp-dado">@m.Descricao</div></div>
+                    <div class="col-sm-6"><div class="erp-rotulo">@(entrada ? "Fornecedor" : "Cliente")</div><div class="erp-dado"><a asp-controller="Pessoas" asp-action="Details" asp-route-id="@m.PessoaId">@m.Pessoa?.Nome</a></div></div>
+                    <div class="col-sm-6"><div class="erp-rotulo">Data</div><div class="erp-dado">@m.DataMovimento.ToDataHora()</div></div>
+                    @if (m.NotaFiscal is not null)
+                    {
+                        <div class="col-sm-6"><div class="erp-rotulo">Nota fiscal</div><div class="erp-dado"><a asp-controller="NotasFiscais" asp-action="Details" asp-route-id="@m.NotaFiscal.Id">Nº @m.NotaFiscal.Numero</a> @if (m.NotaFiscal.Situacao == SituacaoNota.Cancelada) { <span class="badge badge-cancelado">cancelada</span> }</div></div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (m.EstaAberto)
+        {
+            <form asp-action="AdicionarItem" asp-route-id="@m.Id" method="post" class="card erp-card mb-3">
+                <div class="card-header">Lançar produto</div>
+                <div class="card-body">
+                    <div class="d-flex gap-3 mb-3">
+                        <div style="width:110px;flex-shrink:0">
+                            <img id="prevFoto" class="erp-foto d-none" alt="" />
+                            <div id="prevSemFoto" class="erp-foto-vazia"><i class="bi bi-image"></i></div>
+                        </div>
+                        <div class="flex-grow-1 small">
+                            <div class="erp-rotulo">Nome do produto</div><div class="erp-dado mb-1" id="prevNome">-</div>
+                            <div class="erp-rotulo">Descrição</div><div class="mb-1 text-muted" id="prevDescricao">-</div>
+                            <div class="d-flex gap-3">
+                                <div><div class="erp-rotulo">Preço</div><div id="prevPreco">-</div></div>
+                                <div><div class="erp-rotulo">Código EAN</div><div class="mono" id="prevEan">-</div></div>
+                                <div><div class="erp-rotulo">Estoque</div><div id="prevEstoque">-</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <select asp-for="NovoItem.ProdutoId" class="form-select" id="produto">
+                                <option value="0">Selecione o produto...</option>
+                                @foreach (var p in Model.Produtos)
+                                {
+                                    <option value="@p.Id"
+                                            data-nome="@p.Nome" data-descricao="@p.Descricao" data-ean="@p.CodigoBarras"
+                                            data-foto="@p.FotoUrl" data-estoque="@p.EstoqueAtual.ToQtd() @p.UnidadeMedida"
+                                            data-preco="@((entrada ? p.PrecoCusto : p.PrecoVenda).ToString(System.Globalization.CultureInfo.InvariantCulture))">
+                                        @p.Codigo - @p.Nome
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Quantidade</label>
+                            <input asp-for="NovoItem.Quantidade" class="form-control" type="number" step="0.001" min="0.001" />
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Preço unit.</label>
+                            <input asp-for="NovoItem.ValorUnitario" class="form-control" type="number" step="0.01" min="0" id="precoUnit" placeholder="padrão" />
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label">Desconto</label>
+                            <input asp-for="NovoItem.ValorDesconto" class="form-control" type="number" step="0.01" min="0" />
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white"><button class="btn btn-secondary w-100"><i class="bi bi-plus-lg"></i> Lançar no movimento</button></div>
+            </form>
+
+            <form asp-action="Finalizar" asp-route-id="@m.Id" method="post" class="card erp-card">
+                <div class="card-header">Pagamento</div>
+                <div class="card-body row g-2">
+                    <div class="col-4"><label class="form-label">Desconto</label><input asp-for="Pagamento.ValorDesconto" class="form-control" type="number" step="0.01" min="0" /></div>
+                    <div class="col-4"><label class="form-label">Juros/acrésc.</label><input asp-for="Pagamento.ValorJuros" class="form-control" type="number" step="0.01" min="0" /></div>
+                    <div class="col-4"><label class="form-label">Frete</label><input asp-for="Pagamento.ValorFrete" class="form-control" type="number" step="0.01" min="0" /></div>
+                    <div class="col-12">
+                        <label asp-for="Pagamento.FormaPagamento" class="form-label"></label>
+                        <select asp-for="Pagamento.FormaPagamento" class="form-select" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(FormasPagamento.Todas))"><option value="">Selecione...</option></select>
+                    </div>
+                    <div class="col-5"><label class="form-label">Parcelas</label><input asp-for="Pagamento.QuantidadeParcelas" class="form-control" type="number" min="1" max="48" /></div>
+                    <div class="col-7"><label asp-for="Pagamento.PrimeiroVencimento" class="form-label"></label><input asp-for="Pagamento.PrimeiroVencimento" class="form-control" type="date" /></div>
+                    @if (!m.TipoMovimentacao.GeraFinanceiro)
+                    {
+                        <div class="col-12 form-text">Este tipo de movimentação não gera financeiro.</div>
+                    }
+                </div>
+                <div class="card-footer bg-white">
+                    <button class="btn btn-primary w-100" @(m.Itens.Count == 0 ? "disabled" : "") data-confirmar="Finalizar? O estoque e o financeiro serão atualizados.">
+                        <i class="bi bi-check2-circle"></i> Confirmar pagamento e finalizar
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="card erp-card">
+                <div class="card-header">Pagamento</div>
+                <div class="card-body row">
+                    <div class="col-6"><div class="erp-rotulo">Forma</div><div class="erp-dado">@(m.FormaPagamento ?? "-")</div></div>
+                    <div class="col-6"><div class="erp-rotulo">Parcelas</div><div class="erp-dado">@m.QuantidadeParcelas</div></div>
+                </div>
+                @if (m.Titulos.Count > 0)
+                {
+                    <table class="table">
+                        <thead><tr><th>Parcela</th><th>Vencimento</th><th class="text-end">Valor</th><th>Status</th></tr></thead>
+                        <tbody>
+                        @foreach (var t in m.Titulos.OrderBy(t => t.NumeroParcela))
+                        {
+                            <tr>
+                                <td>@t.ParcelaDescricao</td>
+                                <td>@t.DataVencimento.ToData()</td>
+                                <td class="text-end">@t.Valor.ToMoeda()</td>
+                                <td>@StatusTitulo.Descricao(t.Status)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- DIREITA: produtos lançados no movimento -->
+    <div class="col-lg-7">
+        <div class="card erp-card">
+            <div class="card-header">Produtos lançados no movimento</div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th></th><th>Produto</th><th class="text-end">Qtd</th><th class="text-end">Unitário</th><th class="text-end">Desc.</th><th class="text-end">Total</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var i in m.Itens.OrderBy(i => i.Produto!.Nome))
+                    {
+                        <tr>
+                            <td style="width:52px">@if (i.Produto!.FotoUrl is not null) { <img src="@i.Produto.FotoUrl" class="erp-miniatura" alt="" /> }</td>
+                            <td>
+                                <a asp-controller="Produtos" asp-action="Details" asp-route-id="@i.ProdutoId">@i.Produto.Nome</a>
+                                <div class="small text-muted mono">@i.Produto.Codigo @i.Produto.CodigoBarras</div>
+                            </td>
+                            <td class="text-end">@i.Quantidade.ToQtd()</td>
+                            <td class="text-end">@i.ValorUnitario.ToMoeda()</td>
+                            <td class="text-end">@i.ValorDesconto.ToMoeda()</td>
+                            <td class="text-end">@i.CalcularTotal().ToMoeda()</td>
+                            <td class="text-end">
+                                @if (m.EstaAberto)
+                                {
+                                    <form asp-action="RemoverItem" asp-route-id="@m.Id" asp-route-itemId="@i.Id" method="post"><button class="btn btn-sm btn-outline-secondary" title="Remover"><i class="bi bi-trash"></i></button></form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (m.Itens.Count == 0)
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-5">Nenhum produto lançado ainda.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body border-top">
+                <div class="row text-end">
+                    <div class="col"><div class="erp-rotulo">Produtos</div>@m.ValorBruto.ToMoeda()</div>
+                    <div class="col"><div class="erp-rotulo">Desconto</div>- @m.ValorDesconto.ToMoeda()</div>
+                    <div class="col"><div class="erp-rotulo">Juros/acrésc.</div>@m.ValorJuros.ToMoeda()</div>
+                    <div class="col"><div class="erp-rotulo">Frete</div>@m.ValorFrete.ToMoeda()</div>
+                    <div class="col"><div class="erp-rotulo">Total</div><div class="erp-total">@m.CalcularTotal().ToMoeda()</div></div>
+                </div>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(m.Observacao))
+        {
+            <div class="card erp-card mt-3"><div class="card-body"><div class="erp-rotulo">Observação</div>@m.Observacao</div></div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const sel = document.getElementById('produto');
+            if (!sel) return;
+            const $ = id => document.getElementById(id);
+            const fmt = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            sel.addEventListener('change', function () {
+                const o = sel.selectedOptions[0], d = o ? o.dataset : {};
+                const tem = sel.value !== '0';
+                $('prevNome').textContent = tem ? d.nome : '-';
+                $('prevDescricao').textContent = tem && d.descricao ? d.descricao : '-';
+                $('prevEan').textContent = tem && d.ean ? d.ean : '-';
+                $('prevEstoque').textContent = tem ? d.estoque : '-';
+                $('prevPreco').textContent = tem ? fmt(d.preco) : '-';
+                $('precoUnit').placeholder = tem ? d.preco : 'padrão';
+                const foto = $('prevFoto'), vazia = $('prevSemFoto');
+                if (tem && d.foto) { foto.src = d.foto; foto.classList.remove('d-none'); vazia.classList.add('d-none'); }
+                else { foto.classList.add('d-none'); vazia.classList.remove('d-none'); }
+            });
+        })();
+    </script>
+}

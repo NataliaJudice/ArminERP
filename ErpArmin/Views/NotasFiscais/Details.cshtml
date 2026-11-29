@@ -1,0 +1,36 @@
+@model NotaFiscal
+@{
+    ViewData["Title"] = $"NF {Model.Numero}";
+    var m = Model.Movimento!;
+}
+<div class="erp-titulo">
+    <h1>Nota fiscal nº @Model.Numero <small class="text-muted fs-6">série @Model.Serie / modelo @Model.Modelo</small></h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil"></i> Editar</a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirmar="Excluir esta nota fiscal?"><button class="btn btn-outline-secondary"><i class="bi bi-trash"></i></button></form>
+        <a class="btn btn-outline-secondary" asp-action="Index">Voltar</a>
+    </div>
+</div>
+<div class="card erp-card mb-3">
+    <div class="card-body row">
+        <div class="col-md-3"><div class="erp-rotulo">Emissão</div><div class="erp-dado">@Model.DataEmissao.ToDataHora()</div></div>
+        <div class="col-md-4"><div class="erp-rotulo">Cliente/Fornecedor</div><div class="erp-dado">@m.Pessoa?.Nome <span class="mono small">@Formatos.CpfCnpj(m.Pessoa?.CpfCnpj)</span></div></div>
+        <div class="col-md-2"><div class="erp-rotulo">Movimento</div><div class="erp-dado"><a asp-controller="Movimentos" asp-action="Details" asp-route-id="@m.Id">#@m.Id</a></div></div>
+        <div class="col-md-3"><div class="erp-rotulo">Situação</div><div class="erp-dado">@(Model.Situacao == SituacaoNota.Emitida ? "Emitida" : "Cancelada")</div></div>
+        <div class="col-12"><div class="erp-rotulo">Chave de acesso</div><div class="erp-dado mono">@(Model.ChaveAcesso ?? "-")</div></div>
+    </div>
+</div>
+<div class="card erp-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Produto</th><th>NCM</th><th class="text-end">Qtd</th><th class="text-end">Unitário</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+            @foreach (var i in m.Itens)
+            {
+                <tr><td>@i.Produto?.Nome</td><td class="mono">@i.Produto?.Ncm</td><td class="text-end">@i.Quantidade.ToQtd()</td><td class="text-end">@i.ValorUnitario.ToMoeda()</td><td class="text-end">@i.CalcularTotal().ToMoeda()</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-body border-top text-end"><span class="erp-rotulo">Total da nota</span><div class="erp-total">@Model.ValorTotal.ToMoeda()</div></div>
+</div>

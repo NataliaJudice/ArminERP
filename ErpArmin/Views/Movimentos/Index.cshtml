@@ -1,0 +1,55 @@
+@model List<Movimento>
+@{
+    var natureza = ViewBag.Natureza as string;
+    var status = ViewBag.Status as string;
+    ViewData["Title"] = natureza switch { "E" => "Entradas", "S" => "Saídas", _ => "Entradas e saídas" };
+}
+<div class="erp-titulo">
+    <h1>@ViewData["Title"]</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Create" asp-route-natureza="S"><i class="bi bi-plus-lg"></i> Nova saída</a>
+        <a class="btn btn-secondary" asp-action="Create" asp-route-natureza="E"><i class="bi bi-plus-lg"></i> Nova entrada</a>
+    </div>
+</div>
+
+<div class="card erp-card">
+    <div class="card-body border-bottom d-flex flex-wrap gap-3">
+        <ul class="nav nav-pills">
+            <li class="nav-item"><a class="nav-link @(natureza == null ? "active" : "")" asp-route-natureza="" asp-route-status="@status">Todas</a></li>
+            <li class="nav-item"><a class="nav-link @(natureza == "S" ? "active" : "")" asp-route-natureza="S" asp-route-status="@status">Saídas</a></li>
+            <li class="nav-item"><a class="nav-link @(natureza == "E" ? "active" : "")" asp-route-natureza="E" asp-route-status="@status">Entradas</a></li>
+        </ul>
+        <ul class="nav nav-pills ms-auto">
+            <li class="nav-item"><a class="nav-link @(status == null ? "active" : "")" asp-route-natureza="@natureza" asp-route-status="">Qualquer status</a></li>
+            <li class="nav-item"><a class="nav-link @(status == "A" ? "active" : "")" asp-route-natureza="@natureza" asp-route-status="A">Abertos</a></li>
+            <li class="nav-item"><a class="nav-link @(status == "F" ? "active" : "")" asp-route-natureza="@natureza" asp-route-status="F">Finalizados</a></li>
+            <li class="nav-item"><a class="nav-link @(status == "C" ? "active" : "")" asp-route-natureza="@natureza" asp-route-status="C">Cancelados</a></li>
+        </ul>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>#</th><th>Data</th><th>Tipo</th><th>Descrição</th><th>Cliente/Fornecedor</th><th class="text-end">Total</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@m.Id">@m.Id</a></td>
+                    <td>@m.DataMovimento.ToData()</td>
+                    <td>
+                        <i class="bi @(m.TipoMovimentacao!.EhEntrada ? "bi-box-arrow-in-down-left" : "bi-box-arrow-up-right") text-secondary"></i>
+                        @m.TipoMovimentacao.Descricao
+                    </td>
+                    <td><a asp-action="Details" asp-route-id="@m.Id">@m.Descricao</a></td>
+                    <td>@m.Pessoa?.Nome</td>
+                    <td class="text-end">@m.ValorTotal.ToMoeda()</td>
+                    <td><partial name="_StatusMovimento" model="m.Status" /></td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Nenhum movimento.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

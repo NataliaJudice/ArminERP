@@ -1,0 +1,10 @@
+@model string
+@{
+    var classe = Model switch
+    {
+        StatusMovimento.Aberto => "badge-aberto",
+        StatusMovimento.Finalizado => "badge-ok",
+        _ => "badge-cancelado"
+    };
+}
+<span class="badge @classe">@StatusMovimento.Descricao(Model)</span>

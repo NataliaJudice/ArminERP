@@ -1,0 +1,57 @@
+@model List<Produto>
+@{
+    ViewData["Title"] = "Produtos";
+}
+<div class="erp-titulo">
+    <h1>Produtos</h1>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Novo produto</a>
+</div>
+
+<div class="card erp-card">
+    <div class="card-body border-bottom">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4"><input class="form-control" name="busca" value="@ViewBag.Busca" placeholder="Nome, código ou EAN" /></div>
+            <div class="col-md-2">
+                <select class="form-select" name="categoriaId" asp-items="ViewBag.Categorias"><option value="">Todas as categorias</option></select>
+            </div>
+            <div class="col-auto form-check ms-2 mb-2">
+                <input class="form-check-input" type="checkbox" name="inativos" value="true" id="inativos" @(ViewBag.Inativos == true ? "checked" : "") />
+                <label class="form-check-label" for="inativos">Inativos</label>
+            </div>
+            <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-search"></i> Filtrar</button></div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th></th><th>Código</th><th>Nome</th><th>Categoria</th><th class="text-end">Custo</th><th class="text-end">Venda</th><th class="text-end">Estoque</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var p in Model)
+            {
+                <tr class="@(p.Ativo ? "" : "text-muted")">
+                    <td style="width:52px">
+                        @if (p.FotoUrl is not null) { <img src="@p.FotoUrl" class="erp-miniatura" alt="" /> }
+                        else { <div class="erp-miniatura d-flex align-items-center justify-content-center text-muted"><i class="bi bi-image"></i></div> }
+                    </td>
+                    <td class="mono">@p.Codigo</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@p.Id">@p.Nome</a>
+                        @if (!p.Ativo) { <span class="badge badge-cancelado">Inativo</span> }
+                    </td>
+                    <td>@p.Categoria?.Nome</td>
+                    <td class="text-end">@p.PrecoCusto.ToMoeda()</td>
+                    <td class="text-end">@p.PrecoVenda.ToMoeda()</td>
+                    <td class="text-end">
+                        @p.EstoqueAtual.ToQtd() @p.UnidadeMedida
+                        @if (p.AbaixoDoMinimo) { <i class="bi bi-exclamation-triangle text-warning" title="Abaixo do mínimo"></i> }
+                    </td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@p.Id"><i class="bi bi-pencil"></i></a></td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">Nenhum produto encontrado.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

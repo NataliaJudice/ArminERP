@@ -1,0 +1,106 @@
+@model FinanceiroFiltroViewModel
+@{
+    var pagar = Model.Tipo == TipoTitulo.Pagar;
+    ViewData["Title"] = TipoTitulo.Descricao(Model.Tipo);
+}
+<div class="erp-titulo">
+    <h1>@ViewData["Title"]</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Create" asp-route-tipo="@Model.Tipo"><i class="bi bi-plus-lg"></i> Novo</a>
+    </div>
+</div>
+
+<div class="card erp-card">
+    <div class="card-body border-bottom">
+        <ul class="nav nav-pills mb-3">
+            <li class="nav-item"><a class="nav-link @(!pagar ? "active" : "")" asp-route-tipo="R">Recebíveis</a></li>
+            <li class="nav-item"><a class="nav-link @(pagar ? "active" : "")" asp-route-tipo="P">Contas a pagar</a></li>
+        </ul>
+        <form method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="tipo" value="@Model.Tipo" />
+            <div class="col-md-4">
+                <label class="form-label">@(pagar ? "Fornecedor" : "Cliente")</label>
+                <select name="pessoaId" class="form-select" asp-items="Model.Pessoas"><option value="">Todos</option></select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Vencimento de</label>
+                <input type="date" name="vencimentoDe" class="form-control" value="@Model.VencimentoDe?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">até</label>
+                <input type="date" name="vencimentoAte" class="form-control" value="@Model.VencimentoAte?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select"
+                        asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(new[] { new { V = "", T = "Todos" }, new { V = "A", T = "Abertos" }, new { V = "P", T = "Pagos" }, new { V = "C", T = "Cancelados" } }, "V", "T", Model.Status ?? ""))"></select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i class="bi bi-funnel"></i> Filtrar</button></div>
+        </form>
+    </div>
+
+    <form asp-action="Baixar" method="post">
+        <input type="hidden" name="Tipo" value="@Model.Tipo" />
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th style="width:36px"><input type="checkbox" class="form-check-input" data-marcar-todos="Ids" title="Marcar todos" /></th>
+                    <th>Vencimento</th><th>@(pagar ? "Fornecedor" : "Cliente")</th><th>Descrição</th><th>Parcela</th>
+                    <th class="text-end">Valor</th><th>Status</th><th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var t in Model.Titulos)
+                {
+                    <tr>
+                        <td>@if (t.Status == StatusTitulo.Aberto) { <input type="checkbox" class="form-check-input" name="Ids" value="@t.Id" /> }</td>
+                        <td>@t.DataVencimento.ToData() @if (t.Vencido) { <span class="badge badge-vencido">Vencido</span> }</td>
+                        <td>@t.Pessoa?.Nome</td>
+                        <td>
+                            @if (t.MovimentoId.HasValue) { <a asp-controller="Movimentos" asp-action="Details" asp-route-id="@t.MovimentoId">@t.Descricao</a> }
+                            else { @t.Descricao }
+                        </td>
+                        <td>@t.ParcelaDescricao</td>
+                        <td class="text-end">@t.Valor.ToMoeda()</td>
+                        <td>
+                            <span class="badge @(t.Status switch { "P" => "badge-ok", "C" => "badge-cancelado", _ => "badge-aberto" })">@StatusTitulo.Descricao(t.Status)</span>
+                            @if (t.DataPagamento.HasValue) { <small class="text-muted">em @t.DataPagamento.ToData()</small> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (t.Status == StatusTitulo.Pago)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary" formaction="@Url.Action("Estornar", new { id = t.Id, tipo = Model.Tipo })" data-confirmar="Estornar o pagamento?">Estornar</button>
+                            }
+                            @if (t.Status == StatusTitulo.Aberto && !t.MovimentoId.HasValue)
+                            {
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@t.Id" title="Editar"><i class="bi bi-pencil"></i></a>
+                                <button class="btn btn-sm btn-outline-secondary" formaction="@Url.Action("Delete", new { id = t.Id, tipo = Model.Tipo })" data-confirmar="Excluir este título?" title="Excluir"><i class="bi bi-trash"></i></button>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Titulos.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Nenhum título encontrado.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body border-top d-flex flex-wrap align-items-end gap-3">
+            <div>
+                <label class="form-label">Data do pagamento</label>
+                <input type="date" name="DataPagamento" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div>
+                <label class="form-label">Forma</label>
+                <select name="FormaPagamento" class="form-select" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(FormasPagamento.Todas))"><option value="">(manter)</option></select>
+            </div>
+            <button class="btn btn-primary" data-confirmar="Baixar os títulos marcados?"><i class="bi bi-check2-all"></i> Baixar selecionados</button>
+            <div class="ms-auto text-end">
+                <div class="erp-rotulo">Em aberto na lista</div><div class="erp-total">@Model.TotalAberto.ToMoeda()</div>
+                @if (Model.TotalVencido > 0) { <small class="text-danger">vencido: @Model.TotalVencido.ToMoeda()</small> }
+            </div>
+        </div>
+    </form>
+</div>

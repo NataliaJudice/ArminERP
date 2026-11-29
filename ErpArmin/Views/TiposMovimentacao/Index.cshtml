@@ -1,0 +1,30 @@
+@model List<TipoMovimentacao>
+@{
+    ViewData["Title"] = "Tipos de movimentação";
+}
+<div class="erp-titulo">
+    <h1>Tipos de movimentação</h1>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> Novo tipo</a>
+</div>
+<div class="card erp-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Descrição</th><th>Natureza</th><th>Gera financeiro</th><th>Situação</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var t in Model)
+            {
+                <tr>
+                    <td>@t.Descricao</td>
+                    <td>@Natureza.Descricao(t.Natureza)</td>
+                    <td>@(t.GeraFinanceiro ? "Sim" : "Não")</td>
+                    <td><span class="badge @(t.Ativo ? "badge-ok" : "badge-cancelado")">@(t.Ativo ? "Ativo" : "Inativo")</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@t.Id"><i class="bi bi-pencil"></i></a>
+                        <form asp-action="Delete" asp-route-id="@t.Id" method="post" class="d-inline" data-confirmar="Excluir (ou inativar) este tipo?"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-trash"></i></button></form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

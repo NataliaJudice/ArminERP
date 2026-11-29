@@ -1,0 +1,53 @@
+@model Movimento
+@{
+    var natureza = (string)ViewBag.Natureza;
+    var entrada = natureza == Natureza.Entrada;
+    var novo = Model.Id == 0;
+    ViewData["Title"] = novo ? (entrada ? "Nova entrada" : "Nova saída") : $"Editar movimento #{Model.Id}";
+}
+<div class="erp-titulo"><h1>@ViewData["Title"]</h1></div>
+
+<form asp-action="@(novo ? "Create" : "Edit")" asp-route-id="@(novo ? null : Model.Id)" method="post" class="card erp-card" style="max-width:820px">
+    <input type="hidden" name="natureza" value="@natureza" />
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="TipoMovimentacaoId" class="form-label"></label>
+                <select asp-for="TipoMovimentacaoId" asp-items="ViewBag.Tipos" class="form-select"><option value="0">Selecione...</option></select>
+                <span asp-validation-for="TipoMovimentacaoId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DataMovimento" class="form-label"></label>
+                <input asp-for="DataMovimento" class="form-control" type="datetime-local" />
+            </div>
+            <div class="col-12">
+                <label asp-for="PessoaId" class="form-label">@(entrada ? "Fornecedor" : "Cliente")</label>
+                <select asp-for="PessoaId" asp-items="ViewBag.Pessoas" class="form-select"><option value="0">Selecione...</option></select>
+                <span asp-validation-for="PessoaId" class="text-danger small"></span>
+                <div class="form-text">Não encontrou? <a asp-controller="Pessoas" asp-action="Create" asp-route-papel="@(entrada ? "F" : "C")" target="_blank">Cadastre aqui</a> e recarregue a página.</div>
+            </div>
+            <div class="col-12">
+                <label asp-for="Descricao" class="form-label"></label>
+                <input asp-for="Descricao" class="form-control" placeholder="@(entrada ? "Ex.: Compra de mercadorias" : "Ex.: Venda balcão")" />
+                <span asp-validation-for="Descricao" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Observacao" class="form-label"></label>
+                <textarea asp-for="Observacao" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex gap-2">
+        <button class="btn btn-primary">@(novo ? "Continuar" : "Salvar") <i class="bi @(novo ? "bi-arrow-right" : "bi-check-lg")"></i></button>
+        @if (novo)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-natureza="@natureza">Voltar</a>
+        }
+        else
+        {
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Voltar</a>
+        }
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

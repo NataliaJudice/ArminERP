@@ -1,0 +1,264 @@
+@model DashboardViewModel
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Painel";
+    var totalSaidas = Model.SaidasPorMes.Sum();
+    var totalEmAberto = Model.ReceberEmAberto + Model.PagarEmAberto;
+    var pctReceber = totalEmAberto == 0 ? 0 : Math.Round(Model.ReceberEmAberto / totalEmAberto * 100);
+}
+<div class="erp-titulo">
+    <div>
+        <h1>Painel</h1>
+        <div class="erp-subtitulo">@Model.TotalProdutos produtos · @Model.TotalClientes clientes · @Model.TotalFornecedores fornecedores</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-controller="Movimentos" asp-action="Create" asp-route-natureza="S"><i class="bi bi-plus-lg"></i> Nova saída</a>
+        <a class="btn btn-outline-primary" asp-controller="Movimentos" asp-action="Create" asp-route-natureza="E"><i class="bi bi-plus-lg"></i> Nova entrada</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <!-- gráfico de linha -->
+    <div class="col-xl-7">
+        <div class="card erp-card h-100">
+            <div class="card-header">
+                <span>Movimentação dos últimos 6 meses</span>
+                <div class="erp-legenda-linha">
+                    <span><i class="marca" style="background:#34475C"></i> Saídas</span>
+                    <span><i class="marca marca-tracejada"></i> Entradas</span>
+                </div>
+            </div>
+            <div class="card-body pt-1">
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <span class="erp-total">@totalSaidas.ToMoeda()</span>
+                    <span class="text-muted small">em saídas finalizadas</span>
+                </div>
+                <div class="erp-grafico"><canvas id="graficoMovimentacao" aria-label="Saídas e entradas finalizadas por mês" role="img"></canvas></div>
+                <details class="erp-tabela-dados mt-2">
+                    <summary>Ver dados em tabela</summary>
+                    <table class="table table-sm mt-2">
+                        <thead><tr><th>Mês</th><th class="text-end">Saídas</th><th class="text-end">Entradas</th></tr></thead>
+                        <tbody>
+                        @for (var i = 0; i < Model.Meses.Count; i++)
+                        {
+                            <tr><td>@Model.Meses[i]</td><td class="text-end">@Model.SaidasPorMes[i].ToMoeda()</td><td class="text-end">@Model.EntradasPorMes[i].ToMoeda()</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- indicadores 2x2 -->
+    <div class="col-xl-5">
+        <div class="row g-3 h-100">
+            <div class="col-6">
+                <a asp-controller="Financeiro" asp-action="Index" asp-route-tipo="R" class="d-block h-100">
+                    <div class="erp-kpi destaque">
+                        <div class="erp-kpi-topo"><span class="erp-kpi-icone"><i class="bi bi-arrow-down-left"></i></span><span class="detalhe">@Model.ReceberEmAbertoQtd título(s)</span></div>
+                        <div class="valor">@Model.ReceberEmAberto.ToMoeda()</div>
+                        <div class="rotulo">A receber em aberto</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6">
+                <a asp-controller="Financeiro" asp-action="Index" asp-route-tipo="P" class="d-block h-100">
+                    <div class="erp-kpi">
+                        <div class="erp-kpi-topo"><span class="erp-kpi-icone"><i class="bi bi-arrow-up-right"></i></span><span class="detalhe">@Model.PagarEmAbertoQtd título(s)</span></div>
+                        <div class="valor">@Model.PagarEmAberto.ToMoeda()</div>
+                        <div class="rotulo">A pagar em aberto</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6">
+                <a asp-controller="Movimentos" asp-action="Index" asp-route-status="A" class="d-block h-100">
+                    <div class="erp-kpi">
+                        <div class="erp-kpi-topo"><span class="erp-kpi-icone"><i class="bi bi-hourglass-split"></i></span></div>
+                        <div class="valor">@Model.MovimentosAbertos</div>
+                        <div class="rotulo">Movimentos em aberto</div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6">
+                <a asp-controller="Financeiro" asp-action="Index" asp-route-tipo="R" asp-route-vencimentoAte="@DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd")" class="d-block h-100">
+                    <div class="erp-kpi @(Model.ContasVencidas > 0 ? "atencao" : "")">
+                        <div class="erp-kpi-topo"><span class="erp-kpi-icone"><i class="bi bi-calendar-x"></i></span><span class="detalhe">@Model.ValorVencido.ToMoeda()</span></div>
+                        <div class="valor">@Model.ContasVencidas</div>
+                        <div class="rotulo">Títulos vencidos</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <!-- rosca do financeiro -->
+    <div class="col-lg-6">
+        <div class="card erp-card h-100">
+            <div class="card-header">Financeiro em aberto</div>
+            <div class="card-body">
+                <div class="row align-items-center g-3">
+                    <div class="col-sm-7">
+                        <ul class="erp-legenda">
+                            <li><i class="marca" style="background:#34475C"></i> A receber <small class="text-muted">(@Model.ReceberEmAbertoQtd)</small><span class="valor">@Model.ReceberEmAberto.ToMoeda()</span></li>
+                            <li><i class="marca" style="background:#798981"></i> A pagar <small class="text-muted">(@Model.PagarEmAbertoQtd)</small><span class="valor">@Model.PagarEmAberto.ToMoeda()</span></li>
+                            <li><span class="text-muted">Saldo previsto</span><span class="valor">@((Model.ReceberEmAberto - Model.PagarEmAberto).ToMoeda())</span></li>
+                        </ul>
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="erp-rosca">
+                            <canvas id="graficoFinanceiro" aria-label="A receber e a pagar em aberto" role="img"></canvas>
+                            <div class="erp-rosca-centro">
+                                <span class="valor">@(totalEmAberto == 0 ? "-" : pctReceber + "%")</span>
+                                <span class="rotulo">a receber</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- estoque mínimo -->
+    <div class="col-lg-6">
+        <div class="card erp-card h-100">
+            <div class="card-header">
+                <span>Abaixo do estoque mínimo</span>
+                <a class="small fw-semibold" asp-controller="Produtos" asp-action="Index">Ver produtos</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Produto</th><th class="text-end">Atual</th><th class="text-end">Mínimo</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.AbaixoDoMinimo)
+                    {
+                        <tr>
+                            <td><a asp-controller="Produtos" asp-action="Details" asp-route-id="@p.Id">@p.Nome</a></td>
+                            <td class="text-end"><span class="badge badge-alerta">@p.EstoqueAtual.ToQtd()</span></td>
+                            <td class="text-end">@p.EstoqueMinimo.ToQtd()</td>
+                        </tr>
+                    }
+                    @if (Model.AbaixoDoMinimo.Count == 0)
+                    {
+                        <tr><td colspan="3" class="text-center text-muted py-4">Tudo em ordem.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card erp-card">
+    <div class="card-header">
+        <span>Últimos movimentos</span>
+        <a class="small fw-semibold" asp-controller="Movimentos" asp-action="Index">Ver todos</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>#</th><th>Data</th><th>Tipo</th><th>Cliente/Fornecedor</th><th class="text-end">Total</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var m in Model.UltimosMovimentos)
+            {
+                <tr>
+                    <td><a asp-controller="Movimentos" asp-action="Details" asp-route-id="@m.Id">@m.Id</a></td>
+                    <td>@m.DataMovimento.ToData()</td>
+                    <td>@m.TipoMovimentacao?.Descricao</td>
+                    <td>@m.Pessoa?.Nome</td>
+                    <td class="text-end fw-semibold">@m.ValorTotal.ToMoeda()</td>
+                    <td><partial name="_StatusMovimento" model="m.Status" /></td>
+                </tr>
+            }
+            @if (Model.UltimosMovimentos.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">Nenhum movimento ainda.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            if (!window.Chart) return; // sem internet: os dados continuam na tabela
+            const meses = @Html.Raw(JsonSerializer.Serialize(Model.Meses));
+            const saidas = @Html.Raw(JsonSerializer.Serialize(Model.SaidasPorMes));
+            const entradas = @Html.Raw(JsonSerializer.Serialize(Model.EntradasPorMes));
+            const receber = @Model.ReceberEmAberto.ToString(CultureInfo.InvariantCulture);
+            const pagar = @Model.PagarEmAberto.ToString(CultureInfo.InvariantCulture);
+
+            // somente a paleta do sistema
+            const AZUL = '#34475C', SALVIA = '#798981', NEVOA = '#DEDCE0', BRANCO = '#FFFFFF';
+            const GRADE = 'rgba(222, 220, 224, .8)', TEXTO = SALVIA;
+            const moeda = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const moedaCurta = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 });
+
+            Chart.defaults.font.family = '"Plus Jakarta Sans", system-ui, sans-serif';
+            Chart.defaults.color = TEXTO;
+
+            const tooltip = {
+                backgroundColor: '#34475C', padding: 10, cornerRadius: 10, boxPadding: 4,
+                titleFont: { weight: '600' }, usePointStyle: true,
+                callbacks: { label: c => ` ${c.dataset.label ?? c.label}: ${moeda(c.parsed.y ?? c.parsed)}` }
+            };
+
+            // linha vertical no mês sob o mouse
+            const crosshair = {
+                id: 'crosshair',
+                afterDatasetsDraw(chart) {
+                    const ativo = chart.tooltip?.getActiveElements?.() ?? [];
+                    if (!ativo.length) return;
+                    const { ctx, chartArea } = chart, x = ativo[0].element.x;
+                    ctx.save(); ctx.strokeStyle = NEVOA; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+                    ctx.beginPath(); ctx.moveTo(x, chartArea.top); ctx.lineTo(x, chartArea.bottom); ctx.stroke(); ctx.restore();
+                }
+            };
+
+            const ctxLinha = document.getElementById('graficoMovimentacao').getContext('2d');
+            const degrade = ctxLinha.createLinearGradient(0, 0, 0, 260);
+            degrade.addColorStop(0, 'rgba(52, 71, 92, .14)');
+            degrade.addColorStop(1, 'rgba(52, 71, 92, 0)');
+
+            new Chart(ctxLinha, {
+                type: 'line',
+                data: {
+                    labels: meses,
+                    datasets: [
+                        { label: 'Saídas', data: saidas, borderColor: AZUL, backgroundColor: degrade, fill: true },
+                        { label: 'Entradas', data: entradas, borderColor: SALVIA, backgroundColor: 'transparent', fill: false, borderDash: [6, 4] }
+                    ].map(d => ({ ...d, borderWidth: 2, tension: .4, pointRadius: 0, pointHoverRadius: 5,
+                                  pointHoverBorderWidth: 2, pointHoverBorderColor: BRANCO, pointHoverBackgroundColor: d.borderColor }))
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { display: false }, tooltip },
+                    scales: {
+                        x: { grid: { display: false }, border: { display: false } },
+                        y: { beginAtZero: true, grid: { color: GRADE }, border: { display: false }, ticks: { callback: moedaCurta, maxTicksLimit: 5 } }
+                    }
+                },
+                plugins: [crosshair]
+            });
+
+            if (receber + pagar > 0) {
+                new Chart(document.getElementById('graficoFinanceiro'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['A receber', 'A pagar'],
+                        datasets: [{ data: [receber, pagar], backgroundColor: [AZUL, SALVIA], borderColor: BRANCO, borderWidth: 2, borderRadius: 4, hoverOffset: 4 }]
+                    },
+                    options: {
+                        cutout: '74%', maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { ...tooltip, callbacks: { label: c => ` ${c.label}: ${moeda(c.parsed)}` } } }
+                    }
+                });
+            }
+        })();
+    </script>
+}

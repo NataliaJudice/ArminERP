@@ -1,0 +1,96 @@
+@model ProdutoDetalhesViewModel
+@{
+    var p = Model.Produto;
+    ViewData["Title"] = p.Nome;
+}
+<div class="erp-titulo">
+    <h1>@p.Nome</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@p.Id"><i class="bi bi-pencil"></i> Editar</a>
+        <form asp-action="Delete" asp-route-id="@p.Id" method="post" data-confirmar="Excluir (ou inativar) este produto?">
+            <button class="btn btn-outline-secondary"><i class="bi bi-trash"></i></button>
+        </form>
+    </div>
+</div>
+
+<div class="card erp-card mb-3">
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-md-4 col-lg-3">
+                @if (p.FotoUrl is not null) { <img src="@p.FotoUrl" class="erp-foto" alt="Foto do produto" /> }
+                else { <div class="erp-foto-vazia"><i class="bi bi-image"></i></div> }
+            </div>
+            <div class="col-md-8 col-lg-9">
+                <div class="row">
+                    <div class="col-sm-8"><div class="erp-rotulo">Nome</div><div class="erp-dado fs-5">@p.Nome</div></div>
+                    <div class="col-sm-4"><div class="erp-rotulo">Categoria</div><div class="erp-dado">@(p.Categoria?.Nome ?? "-")</div></div>
+                    <div class="col-12"><div class="erp-rotulo">Descrição</div><div class="erp-dado">@(p.Descricao ?? "-")</div></div>
+                    <div class="col-sm-3"><div class="erp-rotulo">Unidade de medida</div><div class="erp-dado">@p.UnidadeMedida</div></div>
+                    <div class="col-sm-3"><div class="erp-rotulo">Peso</div><div class="erp-dado">@(p.Peso.HasValue ? p.Peso.Value.ToQtd() + " kg" : "-")</div></div>
+                    <div class="col-sm-3"><div class="erp-rotulo">Código EAN</div><div class="erp-dado mono">@(p.CodigoBarras ?? "-")</div></div>
+                    <div class="col-sm-3"><div class="erp-rotulo">Código (SKU)</div><div class="erp-dado mono">@p.Codigo</div></div>
+                    <div class="col-sm-3"><div class="erp-rotulo">NCM</div><div class="erp-dado mono">@(p.Ncm ?? "-")</div></div>
+                    <div class="col-sm-3"><div class="erp-rotulo">Estoque atual</div><div class="erp-dado">@p.EstoqueAtual.ToQtd() @p.UnidadeMedida @if (p.AbaixoDoMinimo) { <span class="badge badge-alerta">abaixo do mínimo</span> }</div></div>
+                    <div class="col-sm-3"><div class="erp-rotulo">Estoque mínimo</div><div class="erp-dado">@p.EstoqueMinimo.ToQtd()</div></div>
+                </div>
+                <hr />
+                <div class="row text-center">
+                    <div class="col-4"><div class="erp-rotulo">Preço de venda</div><div class="erp-total">@p.PrecoVenda.ToMoeda()</div></div>
+                    <div class="col-4"><div class="erp-rotulo">Preço de custo</div><div class="erp-total">@p.PrecoCusto.ToMoeda()</div></div>
+                    <div class="col-4">
+                        <div class="erp-rotulo">Lucro atual</div>
+                        <div class="erp-total @(p.Lucro < 0 ? "erp-negativo" : "")">@p.Lucro.ToMoeda()</div>
+                        <small class="text-muted">margem @p.MargemPercentual.ToPercentual()</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card erp-card h-100">
+            <div class="card-header">Vendas</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Data</th><th>Cliente</th><th class="text-end">Qtd</th><th class="text-end">Unitário</th></tr></thead>
+                    <tbody>
+                    @foreach (var i in Model.UltimasVendas)
+                    {
+                        <tr>
+                            <td><a asp-controller="Movimentos" asp-action="Details" asp-route-id="@i.MovimentoId">@i.Movimento!.DataMovimento.ToData()</a></td>
+                            <td>@i.Movimento!.Pessoa?.Nome</td>
+                            <td class="text-end">@i.Quantidade.ToQtd()</td>
+                            <td class="text-end">@i.ValorUnitario.ToMoeda()</td>
+                        </tr>
+                    }
+                    @if (Model.UltimasVendas.Count == 0) { <tr><td colspan="4" class="text-center text-muted py-3">Nenhuma venda.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card erp-card h-100">
+            <div class="card-header">Últimas compras</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Data</th><th>Fornecedor</th><th class="text-end">Qtd</th><th class="text-end">Unitário</th></tr></thead>
+                    <tbody>
+                    @foreach (var i in Model.UltimasCompras)
+                    {
+                        <tr>
+                            <td><a asp-controller="Movimentos" asp-action="Details" asp-route-id="@i.MovimentoId">@i.Movimento!.DataMovimento.ToData()</a></td>
+                            <td>@i.Movimento!.Pessoa?.Nome</td>
+                            <td class="text-end">@i.Quantidade.ToQtd()</td>
+                            <td class="text-end">@i.ValorUnitario.ToMoeda()</td>
+                        </tr>
+                    }
+                    @if (Model.UltimasCompras.Count == 0) { <tr><td colspan="4" class="text-center text-muted py-3">Nenhuma compra.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

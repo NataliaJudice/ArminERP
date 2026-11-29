@@ -1,0 +1,34 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var tipo = Context.Request.Query["tipo"].ToString();
+    var natureza = Context.Request.Query["natureza"].ToString();
+
+    string Ativo(bool ativo) => ativo ? "active" : "";
+}
+<a class="erp-logo" asp-controller="Home" asp-action="Index">
+    <span class="erp-logo-marca"><i class="bi bi-box-seam"></i></span>
+    <span>ERP Armin</span>
+</a>
+
+<nav class="erp-menu flex-grow-1">
+    <div class="erp-menu-titulo">Geral</div>
+    <a class="erp-menu-item @Ativo(controller == "Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2"></i> Painel</a>
+    <a class="erp-menu-item @Ativo(controller is "Produtos")" asp-controller="Produtos" asp-action="Index"><i class="bi bi-box"></i> Produtos</a>
+
+    <div class="erp-menu-titulo">Entrada/Saídas</div>
+    <a class="erp-menu-item @Ativo(controller == "Movimentos" && natureza == "S")" asp-controller="Movimentos" asp-action="Index" asp-route-natureza="S"><i class="bi bi-box-arrow-up-right"></i> Saídas</a>
+    <a class="erp-menu-item @Ativo(controller == "Movimentos" && natureza == "E")" asp-controller="Movimentos" asp-action="Index" asp-route-natureza="E"><i class="bi bi-box-arrow-in-down-left"></i> Entradas</a>
+
+    <div class="erp-menu-titulo">Financeiro</div>
+    <a class="erp-menu-item @Ativo(controller == "Financeiro" && tipo != "P")" asp-controller="Financeiro" asp-action="Index" asp-route-tipo="R"><i class="bi bi-arrow-down-left-circle"></i> Recebíveis</a>
+    <a class="erp-menu-item @Ativo(controller == "Financeiro" && tipo == "P")" asp-controller="Financeiro" asp-action="Index" asp-route-tipo="P"><i class="bi bi-arrow-up-right-circle"></i> Contas a pagar</a>
+
+    <div class="erp-menu-titulo">Cadastros</div>
+    <a class="erp-menu-item @Ativo(controller == "Pessoas")" asp-controller="Pessoas" asp-action="Index"><i class="bi bi-people"></i> Fornecedores/Clientes</a>
+    <a class="erp-menu-item @Ativo(controller == "NotasFiscais")" asp-controller="NotasFiscais" asp-action="Index"><i class="bi bi-receipt"></i> Notas fiscais</a>
+</nav>
+
+<nav class="erp-menu erp-menu-rodape">
+    <a class="erp-menu-item @Ativo(controller == "Categorias")" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags"></i> Categorias</a>
+    <a class="erp-menu-item @Ativo(controller == "TiposMovimentacao")" asp-controller="TiposMovimentacao" asp-action="Index"><i class="bi bi-sliders"></i> Tipos de movimentação</a>
+</nav>

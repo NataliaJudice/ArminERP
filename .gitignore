@@ -1,0 +1,15 @@
+# Build / IDE
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+.idea/
+
+# Gerados em tempo de execução
+ErpArmin/wwwroot/uploads/
+ErpArmin/migrations-log.txt
+
+# Segredos locais
+appsettings.*.local.json

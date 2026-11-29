@@ -1,0 +1,349 @@
+/* =====================================================================
+   ERP Armin - visual de painel claro (cards arredondados, menu lateral)
+   Paleta (fixa): #798981 sálvia | #34475C azul petróleo | #EEF9D9 verde claro
+                  #DEDCE0 névoa  | #494357 berinjela
+   Nenhuma outra cor é usada: tons claros são transparências dessas cinco.
+   ===================================================================== */
+:root {
+    /* paleta oficial: use SOMENTE estas cores (o branco é a superfície neutra) */
+    --erp-salvia: #798981;
+    --erp-azul: #34475C;
+    --erp-verde: #EEF9D9;
+    --erp-nevoa: #DEDCE0;
+    --erp-tinta: #494357;
+    --erp-branco: #FFFFFF;
+
+    /* variações por transparência das mesmas cores */
+    --erp-fundo: var(--erp-nevoa);                    /* fundo atrás do "app" */
+    --erp-superficie: var(--erp-branco);
+    --erp-linha: rgba(222, 220, 224, .75);            /* névoa */
+    --erp-suave: rgba(222, 220, 224, .35);            /* névoa clara */
+    --erp-azul-suave: rgba(52, 71, 92, .08);
+    --erp-salvia-suave: rgba(121, 137, 129, .16);
+    --erp-tinta-suave: rgba(73, 67, 87, .10);
+    --erp-verde-hover: rgba(238, 249, 217, .65);
+    --erp-mudo: var(--erp-salvia);                    /* textos secundários */
+    --erp-raio: 18px;
+    --erp-sombra: 0 1px 2px rgba(73, 67, 87, .04), 0 8px 24px rgba(73, 67, 87, .07);
+
+    --bs-body-font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-body-color: var(--erp-tinta);
+    --bs-body-bg: var(--erp-fundo);
+    --bs-border-color: var(--erp-linha);
+    --bs-link-color: var(--erp-azul);
+    --bs-link-color-rgb: 52, 71, 92;
+    --bs-link-hover-color: var(--erp-tinta);
+    --bs-link-hover-color-rgb: 73, 67, 87;
+    --bs-primary: var(--erp-azul);
+    --bs-primary-rgb: 52, 71, 92;
+    --bs-secondary: var(--erp-salvia);
+    --bs-secondary-rgb: 121, 137, 129;
+    --bs-danger: var(--erp-tinta);
+    --bs-danger-rgb: 73, 67, 87;
+    --bs-secondary-color: var(--erp-salvia);
+    --bs-emphasis-color: var(--erp-tinta);
+    --bs-border-radius: 10px;
+}
+
+body { font-size: .9rem; }
+a { text-decoration: none; }
+h1, .h1, h2, .h2, h3, .h3, h4, .h4 { color: var(--erp-azul); font-weight: 700; letter-spacing: -.01em; }
+
+/* ---------- estrutura: o app fica num contêiner branco arredondado ----------
+   A página do navegador nunca rola: o contêiner ocupa exatamente a janela,
+   o menu lateral e a barra de cima ficam fixos e só a área de conteúdo rola. */
+html, body { height: 100%; overflow: hidden; }
+.erp-body { padding: 16px; }
+.erp-shell {
+    display: flex;
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+    background: var(--erp-superficie);
+    border-radius: 28px;
+    box-shadow: var(--erp-sombra);
+    overflow: hidden;
+}
+@media (max-width: 575.98px) {
+    .erp-body { padding: 0; }
+    .erp-shell { border-radius: 0; height: 100vh; height: 100dvh; }
+}
+
+/* ---------- menu lateral ---------- */
+.erp-sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    flex-direction: column;
+    border-right: 1px solid var(--erp-linha);
+    padding: 24px 0 20px;
+    overflow-y: auto;            /* em telas baixas o próprio menu rola, sem mexer no resto */
+    overflow-x: hidden;
+}
+.erp-sidebar-mobile { width: 260px; padding-top: 20px; }
+.erp-logo {
+    display: flex; align-items: center; gap: .65rem;
+    padding: 0 24px 22px;
+    font-weight: 700; font-size: 1.05rem; color: var(--erp-azul);
+}
+.erp-logo-marca {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--erp-branco); background: linear-gradient(135deg, var(--erp-azul), var(--erp-salvia));
+}
+.erp-menu { display: flex; flex-direction: column; padding: 0 12px; }
+.erp-menu-titulo {
+    font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--erp-mudo); padding: 18px 12px 6px;
+}
+.erp-menu-item {
+    position: relative;
+    display: flex; align-items: center; gap: .7rem;
+    padding: .62rem .85rem; margin: 1px 0;
+    border-radius: 12px;
+    color: var(--erp-tinta); font-weight: 500;
+    transition: background .15s, color .15s;
+}
+.erp-menu-item i { font-size: 1.05rem; color: var(--erp-salvia); transition: color .15s; }
+.erp-menu-item:hover { background: var(--erp-suave); color: var(--erp-azul); }
+.erp-menu-item.active { background: var(--erp-suave); color: var(--erp-azul); font-weight: 600; }
+.erp-menu-item.active i { color: var(--erp-azul); }
+.erp-menu-item.active::after {        /* barrinha à direita, como na referência */
+    content: ""; position: absolute; right: -12px; top: 8px; bottom: 8px;
+    width: 3px; border-radius: 3px 0 0 3px; background: var(--erp-azul);
+}
+.erp-menu-rodape { border-top: 1px solid var(--erp-linha); padding-top: 12px; margin-top: 12px; }
+
+/* ---------- área principal ---------- */
+.erp-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--erp-suave); }
+.erp-topbar {
+    display: flex; align-items: center; gap: .75rem;
+    padding: 16px 28px;
+    background: var(--erp-superficie);
+    border-bottom: 1px solid var(--erp-linha);
+    flex-shrink: 0;              /* barra de cima fixa */
+}
+.erp-workspace { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--erp-azul); }
+.erp-workspace-marca {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--erp-azul); color: var(--erp-branco); font-size: .72rem; letter-spacing: .04em;
+}
+.erp-usuario { display: flex; align-items: center; gap: .55rem; font-weight: 600; color: var(--erp-azul); padding-left: .5rem; }
+.erp-avatar {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--erp-verde); color: var(--erp-azul); font-size: .75rem; font-weight: 700;
+}
+.erp-btn-icone {
+    width: 36px; height: 36px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 10px; border: 1px solid var(--erp-linha); background: var(--erp-branco); color: var(--erp-azul);
+}
+.erp-btn-icone:hover { background: var(--erp-suave); color: var(--erp-azul); }
+.erp-conteudo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;            /* a única área que rola */
+    overflow-x: hidden;
+    padding: 28px;
+    scrollbar-gutter: stable;    /* reserva o espaço: o conteúdo não "pula" quando a barra aparece */
+}
+
+/* ---------- barra de rolagem do sistema (fina, arredondada, na paleta) ---------- */
+/* Firefox usa as propriedades padrão. Elas ficam só para ele: no Chrome/Edge,
+   se existirem, o navegador ignora o estilo ::-webkit-scrollbar abaixo. */
+@supports (-moz-appearance: none) {
+    .erp-conteudo, .erp-sidebar, .erp-sidebar-mobile .offcanvas-body, .table-responsive {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(121, 137, 129, .45) transparent;
+    }
+}
+.erp-conteudo::-webkit-scrollbar,
+.erp-sidebar::-webkit-scrollbar,
+.erp-sidebar-mobile .offcanvas-body::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar { width: 12px; height: 12px; }
+.erp-conteudo::-webkit-scrollbar-track,
+.erp-sidebar::-webkit-scrollbar-track,
+.erp-sidebar-mobile .offcanvas-body::-webkit-scrollbar-track,
+.table-responsive::-webkit-scrollbar-track { background: transparent; margin: 10px 0; }
+.erp-conteudo::-webkit-scrollbar-thumb,
+.erp-sidebar::-webkit-scrollbar-thumb,
+.erp-sidebar-mobile .offcanvas-body::-webkit-scrollbar-thumb,
+.table-responsive::-webkit-scrollbar-thumb {
+    background: rgba(121, 137, 129, .40);
+    border-radius: 999px;
+    border: 4px solid transparent;                               /* deixa o "polegar" fino e afastado da borda */
+    background-clip: padding-box;
+}
+.erp-conteudo::-webkit-scrollbar-thumb:hover,
+.erp-sidebar::-webkit-scrollbar-thumb:hover,
+.erp-sidebar-mobile .offcanvas-body::-webkit-scrollbar-thumb:hover,
+.table-responsive::-webkit-scrollbar-thumb:hover { background: rgba(52, 71, 92, .55); background-clip: padding-box; }
+.erp-conteudo::-webkit-scrollbar-corner,
+.table-responsive::-webkit-scrollbar-corner { background: transparent; }
+*::-webkit-scrollbar-button { display: none; width: 0; height: 0; }    /* sem setinhas */
+/* no menu lateral a barra só aparece com o mouse em cima */
+.erp-sidebar::-webkit-scrollbar-thumb { background: transparent; background-clip: padding-box; }
+.erp-sidebar:hover::-webkit-scrollbar-thumb { background: rgba(121, 137, 129, .40); background-clip: padding-box; }
+@media (max-width: 575.98px) { .erp-conteudo, .erp-topbar { padding-left: 16px; padding-right: 16px; } }
+
+/* ---------- título da página ---------- */
+.erp-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.5rem; }
+.erp-titulo h1 { font-size: 1.45rem; margin: 0; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.erp-subtitulo { color: var(--erp-mudo); font-size: .85rem; margin-top: .15rem; }
+
+/* ---------- botões ---------- */
+.btn { border-radius: 10px; font-weight: 600; font-size: .85rem; padding: .5rem 1rem; }
+.btn-sm { border-radius: 8px; font-size: .78rem; padding: .3rem .6rem; }
+.btn-primary {
+    --bs-btn-bg: var(--erp-azul); --bs-btn-border-color: var(--erp-azul);
+    --bs-btn-hover-bg: var(--erp-tinta); --bs-btn-hover-border-color: var(--erp-tinta);
+    --bs-btn-active-bg: var(--erp-tinta); --bs-btn-active-border-color: var(--erp-tinta);
+    --bs-btn-disabled-bg: var(--erp-azul); --bs-btn-disabled-border-color: var(--erp-azul);
+}
+.btn-secondary {
+    --bs-btn-bg: var(--erp-salvia); --bs-btn-border-color: var(--erp-salvia);
+    --bs-btn-hover-bg: var(--erp-azul); --bs-btn-hover-border-color: var(--erp-azul);
+    --bs-btn-active-bg: var(--erp-azul); --bs-btn-active-border-color: var(--erp-azul);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--erp-azul); --bs-btn-border-color: var(--erp-linha); --bs-btn-bg: var(--erp-branco);
+    --bs-btn-hover-bg: var(--erp-azul); --bs-btn-hover-border-color: var(--erp-azul);
+    --bs-btn-active-bg: var(--erp-azul); --bs-btn-active-border-color: var(--erp-azul);
+}
+.btn-outline-secondary {
+    --bs-btn-color: var(--erp-tinta); --bs-btn-border-color: var(--erp-linha); --bs-btn-bg: var(--erp-branco);
+    --bs-btn-hover-bg: var(--erp-suave); --bs-btn-hover-color: var(--erp-azul); --bs-btn-hover-border-color: var(--erp-linha);
+    --bs-btn-active-bg: var(--erp-suave); --bs-btn-active-color: var(--erp-azul);
+}
+
+/* ---------- filtros em pílula (nav-pills) ---------- */
+.nav-pills { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-radius: 999px; background: var(--erp-suave); }
+.nav-pills .nav-link { border-radius: 999px; padding: .38rem .95rem; font-size: .8rem; font-weight: 600; color: var(--erp-mudo); }
+.nav-pills .nav-link:hover { color: var(--erp-azul); }
+.nav-pills .nav-link.active { background: var(--erp-azul); color: var(--erp-branco); box-shadow: 0 2px 6px rgba(52, 71, 92, .25); }
+
+/* ---------- cards ---------- */
+.erp-card {
+    background: var(--erp-superficie);
+    border: 1px solid var(--erp-linha);
+    border-radius: var(--erp-raio);
+    box-shadow: var(--erp-sombra);
+}
+.erp-card > .card-header {
+    background: transparent; border-bottom: 0;
+    padding: 1.15rem 1.35rem .35rem;
+    font-weight: 700; color: var(--erp-azul); font-size: .95rem;
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+}
+.erp-card > .card-body { padding: 1.15rem 1.35rem; }
+.erp-card > .card-footer { background: transparent; border-top: 1px solid var(--erp-linha); padding: .9rem 1.35rem; border-radius: 0 0 var(--erp-raio) var(--erp-raio); }
+.erp-card .border-bottom, .erp-card .border-top { border-color: var(--erp-linha) !important; }
+
+/* ---------- indicadores (KPIs) ---------- */
+.erp-kpi {
+    background: var(--erp-superficie);
+    border: 1px solid var(--erp-linha);
+    border-radius: var(--erp-raio);
+    box-shadow: var(--erp-sombra);
+    padding: 1.1rem 1.2rem;
+    height: 100%;
+    display: flex; flex-direction: column; gap: .55rem;
+    color: var(--erp-tinta);
+    transition: transform .15s, box-shadow .15s;
+}
+a .erp-kpi:hover, a.erp-kpi:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(73,67,87,.05), 0 14px 30px rgba(73,67,87,.09); }
+.erp-kpi-topo { display: flex; align-items: center; justify-content: space-between; }
+.erp-kpi-icone {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--erp-verde); color: var(--erp-azul); font-size: 1.05rem;
+}
+.erp-kpi .valor { margin-top: auto; font-size: 1.55rem; font-weight: 700; color: var(--erp-azul); line-height: 1.1; letter-spacing: -.02em; }
+.erp-kpi .rotulo { font-size: .78rem; color: var(--erp-mudo); font-weight: 500; }
+.erp-kpi .detalhe { font-size: .74rem; font-weight: 600; color: var(--erp-salvia); }
+.erp-kpi.atencao .erp-kpi-icone { background: var(--erp-tinta); color: var(--erp-branco); }
+.erp-kpi.atencao .detalhe { color: var(--erp-tinta); }
+/* card de destaque em degradê (como o card colorido da referência) */
+.erp-kpi.destaque {
+    background: linear-gradient(135deg, var(--erp-azul) 0%, var(--erp-salvia) 100%);
+    border-color: transparent; color: var(--erp-branco);
+}
+.erp-kpi.destaque .valor, .erp-kpi.destaque .rotulo, .erp-kpi.destaque .detalhe { color: var(--erp-branco); }
+.erp-kpi.destaque .rotulo, .erp-kpi.destaque .detalhe { opacity: .85; }
+.erp-kpi.destaque .erp-kpi-icone { background: rgba(238, 249, 217, .22); color: var(--erp-verde); }
+
+/* ---------- tabelas ---------- */
+.table { --bs-table-color: var(--erp-tinta); --bs-table-bg: transparent; --bs-table-hover-bg: var(--erp-verde-hover); --bs-table-hover-color: var(--erp-tinta); margin-bottom: 0; }
+.table > :not(caption) > * > * { padding: .8rem 1rem; border-bottom-color: var(--erp-linha); }
+.table thead th {
+    background: transparent; color: var(--erp-mudo);
+    font-weight: 600; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;
+    white-space: nowrap; border-bottom: 1px solid var(--erp-linha);
+}
+.table td { vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.erp-card .table > :not(caption) > * > *:first-child { padding-left: 1.35rem; }
+.erp-card .table > :not(caption) > * > *:last-child { padding-right: 1.35rem; }
+tr.linha-destaque > td { background: var(--erp-verde-hover); }
+
+/* ---------- formulários ---------- */
+.form-label { font-weight: 600; font-size: .8rem; color: var(--erp-tinta); margin-bottom: .35rem; }
+.form-control, .form-select, .input-group-text { border-color: var(--erp-linha); border-radius: 10px; font-size: .88rem; padding: .55rem .8rem; }
+.form-control-sm { padding: .3rem .6rem; border-radius: 8px; }
+.input-group-text { background: var(--erp-suave); color: var(--erp-mudo); }
+.form-control:focus, .form-select:focus { border-color: var(--erp-salvia); box-shadow: 0 0 0 .2rem rgba(121, 137, 129, .2); }
+.form-check-input:checked { background-color: var(--erp-azul); border-color: var(--erp-azul); }
+.form-text { color: var(--erp-mudo); }
+
+/* ---------- status ---------- */
+.badge { font-weight: 600; font-size: .72rem; border-radius: 999px; padding: .35em .75em; }
+.badge-ok { background: var(--erp-verde); color: var(--erp-azul); }
+.badge-aberto { background: var(--erp-azul-suave); color: var(--erp-azul); }
+.badge-cancelado { background: var(--erp-nevoa); color: var(--erp-tinta); }
+.badge-alerta { background: var(--erp-salvia-suave); color: var(--erp-tinta); }
+.badge-vencido { background: var(--erp-tinta); color: var(--erp-branco); }
+
+/* ---------- alertas ---------- */
+.alert { border-radius: 14px; border: 0; box-shadow: var(--erp-sombra); font-size: .87rem; }
+.alert-success { background: var(--erp-verde); color: var(--erp-azul); }
+.alert-info { background: var(--erp-azul-suave); color: var(--erp-azul); }
+.alert-warning { background: var(--erp-salvia-suave); color: var(--erp-tinta); }
+.alert-danger { background: var(--erp-tinta); color: var(--erp-branco); }
+.alert-danger .btn-close { filter: invert(1); }
+
+/* ---------- produto ---------- */
+.erp-foto { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 16px; border: 1px solid var(--erp-linha); background: var(--erp-suave); }
+.erp-foto-vazia { width: 100%; aspect-ratio: 1 / 1; border-radius: 16px; border: 1.5px dashed var(--erp-nevoa); display: flex; align-items: center; justify-content: center; color: var(--erp-salvia); font-size: 2.5rem; background: var(--erp-suave); }
+.erp-miniatura { width: 40px; height: 40px; object-fit: cover; border-radius: 10px; border: 1px solid var(--erp-linha); background: var(--erp-suave); }
+
+/* ---------- textos auxiliares ---------- */
+.erp-rotulo { font-size: .72rem; text-transform: uppercase; color: var(--erp-mudo); letter-spacing: .05em; font-weight: 600; margin-bottom: .15rem; }
+.erp-dado { font-weight: 500; margin-bottom: .85rem; }
+.erp-total { font-size: 1.45rem; font-weight: 700; color: var(--erp-azul); letter-spacing: -.02em; }
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .82rem; }
+.text-muted { color: var(--erp-mudo) !important; }
+
+/* ---------- gráficos do painel ---------- */
+.erp-grafico { position: relative; height: 260px; }
+.erp-rosca { position: relative; width: 170px; height: 170px; margin: 0 auto; }
+.erp-rosca-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.erp-rosca-centro .valor { font-size: 1.35rem; font-weight: 700; color: var(--erp-azul); line-height: 1; }
+.erp-rosca-centro .rotulo { font-size: .72rem; color: var(--erp-mudo); margin-top: .25rem; }
+.erp-legenda { list-style: none; padding: 0; margin: 0; }
+.erp-legenda li { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid var(--erp-linha); font-size: .85rem; }
+.erp-legenda li:last-child { border-bottom: 0; }
+.erp-legenda .marca { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.erp-legenda .valor { margin-left: auto; font-weight: 600; color: var(--erp-azul); }
+.erp-legenda-linha { display: flex; gap: 1rem; font-size: .78rem; color: var(--erp-mudo); font-weight: 500; }
+.erp-legenda-linha span { display: inline-flex; align-items: center; gap: .4rem; }
+.erp-legenda-linha .marca { width: 14px; height: 3px; border-radius: 2px; }
+.erp-legenda-linha .marca-tracejada { background: repeating-linear-gradient(90deg, var(--erp-salvia) 0 5px, transparent 5px 8px); }
+details.erp-tabela-dados summary { cursor: pointer; font-size: .78rem; color: var(--erp-mudo); font-weight: 600; }
+
+/* ---------- textos de estado (só cores da paleta) ---------- */
+.text-danger, .field-validation-error { color: var(--erp-tinta) !important; font-weight: 600; }
+.text-warning { color: var(--erp-salvia) !important; }
+.text-success { color: var(--erp-azul) !important; }
+.input-validation-error { border-color: var(--erp-tinta) !important; }
+.erp-negativo { color: var(--erp-tinta) !important; }
+.erp-negativo::before { content: "\F33A"; font-family: "bootstrap-icons"; font-size: .8em; margin-right: .3rem; vertical-align: .1em; }

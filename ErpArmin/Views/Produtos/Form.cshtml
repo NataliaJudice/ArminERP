@@ -1,0 +1,113 @@
+@model Produto
+@{
+    var novo = Model.Id == 0;
+    ViewData["Title"] = novo ? "Novo produto" : $"Editar {Model.Nome}";
+}
+<div class="erp-titulo"><h1>@ViewData["Title"]</h1></div>
+
+<form asp-action="@(novo ? "Create" : "Edit")" asp-route-id="@(novo ? null : Model.Id)" method="post" enctype="multipart/form-data" class="card erp-card">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <label class="form-label">Foto do produto</label>
+                @if (Model.FotoUrl is not null) { <img src="@Model.FotoUrl" class="erp-foto mb-2" alt="" /> }
+                else { <div class="erp-foto-vazia mb-2"><i class="bi bi-image"></i></div> }
+                <input type="file" name="foto" class="form-control" accept="image/*" />
+                <span class="text-danger small">@Html.ValidationMessage("foto")</span>
+                @if (Model.FotoUrl is not null)
+                {
+                    <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="removerFoto" value="true" id="removerFoto" /><label class="form-check-label" for="removerFoto">Remover foto</label></div>
+                }
+            </div>
+            <div class="col-md-9">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label asp-for="Nome" class="form-label"></label>
+                        <input asp-for="Nome" class="form-control" />
+                        <span asp-validation-for="Nome" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CategoriaId" class="form-label"></label>
+                        <select asp-for="CategoriaId" asp-items="ViewBag.Categorias" class="form-select"><option value="">(sem categoria)</option></select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Descricao" class="form-label"></label>
+                        <textarea asp-for="Descricao" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Codigo" class="form-label"></label>
+                        <input asp-for="Codigo" class="form-control" />
+                        <span asp-validation-for="Codigo" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="CodigoBarras" class="form-label"></label>
+                        <input asp-for="CodigoBarras" class="form-control" />
+                        <span asp-validation-for="CodigoBarras" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="UnidadeMedida" class="form-label"></label>
+                        <input asp-for="UnidadeMedida" class="form-control text-uppercase" list="unidades" />
+                        <datalist id="unidades"><option value="UN" /><option value="KG" /><option value="CX" /><option value="PC" /><option value="LT" /><option value="M" /></datalist>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="Peso" class="form-label"></label>
+                        <input asp-for="Peso" class="form-control" type="number" step="0.001" min="0" />
+                        <span asp-validation-for="Peso" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="EstoqueMinimo" class="form-label"></label>
+                        <input asp-for="EstoqueMinimo" class="form-control" type="number" step="0.001" min="0" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="PrecoCusto" class="form-label"></label>
+                        <div class="input-group"><span class="input-group-text">R$</span><input asp-for="PrecoCusto" class="form-control" type="number" step="0.01" min="0" id="precoCusto" /></div>
+                        <span asp-validation-for="PrecoCusto" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="PrecoVenda" class="form-label"></label>
+                        <div class="input-group"><span class="input-group-text">R$</span><input asp-for="PrecoVenda" class="form-control" type="number" step="0.01" min="0" id="precoVenda" /></div>
+                        <span asp-validation-for="PrecoVenda" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Lucro</label>
+                        <div class="form-control-plaintext fw-semibold" id="lucro">-</div>
+                    </div>
+                    <div class="col-md-2">
+                        <label asp-for="Ncm" class="form-label"></label>
+                        <input asp-for="Ncm" class="form-control" maxlength="10" />
+                        <span asp-validation-for="Ncm" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 form-check ms-1">
+                        <input asp-for="Ativo" class="form-check-input" /><label asp-for="Ativo" class="form-check-label"></label>
+                    </div>
+                    @if (!novo)
+                    {
+                        <div class="col-12 text-muted small">Estoque atual: @Model.EstoqueAtual.ToQtd() @Model.UnidadeMedida (só muda por entradas e saídas).</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Salvar</button>
+        <a class="btn btn-outline-secondary" asp-action="@(novo ? "Index" : "Details")" asp-route-id="@(novo ? null : Model.Id)">Voltar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const custo = document.getElementById('precoCusto'), venda = document.getElementById('precoVenda'), saida = document.getElementById('lucro');
+            const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            function atualizar() {
+                const c = parseFloat(custo.value) || 0, v = parseFloat(venda.value) || 0;
+                const margem = v > 0 ? ((v - c) / v * 100).toFixed(1).replace('.', ',') + '%' : '-';
+                saida.textContent = fmt(v - c) + ' (' + margem + ')';
+                saida.classList.toggle('erp-negativo', v - c < 0);
+            }
+            custo.addEventListener('input', atualizar); venda.addEventListener('input', atualizar); atualizar();
+        })();
+    </script>
+}
